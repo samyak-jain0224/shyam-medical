@@ -25,7 +25,7 @@ function $(id){return document.getElementById(id)}
 let auth=null,token=null,admin=null,products=[],orders=[],mode="signin",pendingEmail="",authBase="";
 const allowed=["jainsamyak0224@gmail.com","rohitdaluka55@gmail.com"];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function setupAuth(){const r=await fetch("/api/auth-config",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.authUrl)throw new Error(d.error||"Neon Auth is not configured.");authBase=d.authUrl.replace(/\\/$/,"");auth=createAuthClient(d.authUrl,{fetchOptions:{credentials:"include"}});}
+async function setupAuth(){const r=await fetch("/api/auth-config",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.authUrl)throw new Error(d.error||"Neon Auth is not configured.");authBase=d.authUrl;auth=createAuthClient(d.authUrl,{fetchOptions:{credentials:"include"}});}
 function message(s){msg.textContent=s;}
 function setMode(m){mode=m;$("authTitle").textContent=m==="signup"?"Create admin account":"Admin sign in";$("authBtn").textContent=m==="signup"?"Create account":"Sign in securely";$("modeBtn").textContent=m==="signup"?"Already registered? Sign in":"First time? Create your admin account";$("password").autocomplete=m==="signup"?"new-password":"current-password";message("");}
 $("modeBtn").addEventListener("click",()=>setMode(mode==="signup"?"signin":"signup"));
