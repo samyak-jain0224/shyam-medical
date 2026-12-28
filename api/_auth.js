@@ -11,7 +11,7 @@ const jwks = process.env.NEON_AUTH_JWKS_URL
 export async function requireAdmin(req, res) {
   const header = req.headers.authorization || "";
   if (!header.toLowerCase().startsWith("bearer ") || !jwks || !process.env.NEON_AUTH_BASE_URL) {
-    res.status(401).json({ error: "Please sign in with an approved admin Google account." });
+    res.status(401).json({ error: "Please sign in with a verified, approved admin email." });
     return null;
   }
   try {
