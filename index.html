@@ -26,6 +26,24 @@
 @media(max-width:650px){.steps{grid-template-columns:1fr}.step{padding:16px}}
 
 #authGate{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#e9f7ef,#fbfdfb);display:grid;place-items:center;padding:20px;overflow:auto}#authGate[hidden],#siteContent[hidden]{display:none!important}.auth-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}.auth-card h1{font-size:28px;margin:8px 0}.auth-card .field{margin-top:12px}.field{display:grid;gap:7px;font-size:12px;font-weight:700;color:var(--ink)}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink)}.product .stock{font-size:11px;color:var(--green);font-weight:750;margin-bottom:12px}.product .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* User-selectable light / dark appearance */
+html[data-theme="dark"]{color-scheme:dark;--green:#55c98a;--deep:#092d23;--mint:#173b2e;--lime:#367a56;--ink:#e8f3ec;--muted:#a8b9af;--line:#294238;--paper:#101a16;--white:#17251e;--shadow:0 18px 50px rgba(0,0,0,.28)}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] .product,html[data-theme="dark"] .cat,html[data-theme="dark"] .faq-item,html[data-theme="dark"] .step,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .searchbox{background:#17251e!important;color:var(--ink);border-color:var(--line)!important}
+html[data-theme="dark"] .links{color:#c3d2c9}
+html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 85% 20%,#214a36 0,transparent 37%),linear-gradient(120deg,#14241c,#101a16)}
+html[data-theme="dark"] .visual{background:linear-gradient(145deg,#244b35,#193a2a)}
+html[data-theme="dark"] .med-card,html[data-theme="dark"] .floating{background:#20372a;color:var(--ink);border-color:#365744}
+html[data-theme="dark"] .section[style*="background:#f5faf6"]{background:#121f19!important}
+html[data-theme="dark"] .product .picon,html[data-theme="dark"] .notice,html[data-theme="dark"] .info-strip{background:#1b3327;border-color:#31513e;color:var(--ink)}
+html[data-theme="dark"] .rule{background:#17251e;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[data-theme="dark"] .searchbox input{background:#101a16;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn.outline{background:#17251e;color:#8be0ad;border-color:#365744}
+html[data-theme="dark"] .btn.soft{background:#234432;color:#b8efcc}
+html[data-theme="dark"] footer{color:#9aaca1}
+.theme-toggle{padding:9px 13px;font-size:12px;white-space:nowrap}
+@media(max-width:520px){.theme-toggle{padding:8px 10px;font-size:11px}.actions{gap:6px}}
 </style>
 </head>
 <body>
@@ -35,7 +53,7 @@
 <header class="wrap nav">
 <a class="brand" href="#"><span class="mark">✚</span><span>Shyam Medical<small>Care you can count on</small></span></a>
 <nav class="links"><a href="#categories">Categories</a><a href="#products">Shop</a><a href="#my-orders-section">My Orders</a><a href="#prescription">Prescription</a><a href="#faq">FAQs</a><a href="#contact">Contact</a></nav>
-<div class="actions"><a class="btn soft mobile-orders" href="#my-orders-section">My Orders</a><a class="btn outline" href="tel:9425087636">☎ Call store</a><button class="btn soft" id="headerSignOut" type="button">Sign out</button></div>
+<div class="actions"><button class="btn soft theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">☾ Dark</button><a class="btn soft mobile-orders" href="#my-orders-section">My Orders</a><a class="btn outline" href="tel:9425087636">☎ Call store</a><button class="btn soft" id="headerSignOut" type="button">Sign out</button></div>
 </header>
 <main>
 <section class="hero"><div class="wrap hero-grid"><div><span class="eyebrow">✚ HEALTHCARE, MADE SIMPLE</span><h1>Care you can trust.<br><span>Close to home.</span></h1><p>Medicines and everyday healthcare essentials, with friendly local service from Shyam Medical, Barwaha. Reach out to check product availability and place an order.</p><div class="hero-ctas"><a class="btn" href="#categories">Explore categories →</a></div><div class="trust"><span>✓ Local store support</span><span>✓ COD & online payment</span><span>✓ Pharmacist review</span></div></div><div class="visual"><div class="floating float-a">🌿 Trusted local care</div><div class="med-card"><div class="med-icon">🩺</div><h3>Care, close to home.</h3><p class="sub">Your neighbourhood medical store</p><div style="margin-top:15px"><span class="pill">BARWAHA · MP</span></div></div><div class="floating float-b">🚚 Home delivery available</div></div></div></section>
@@ -80,6 +98,11 @@ async function loadMyOrders(){const box=document.getElementById('ordersList');bo
 document.getElementById('refreshOrders').onclick=loadMyOrders;
 async function repeatOrder(orderId){const r=await fetch('/api/orders',{headers:{Authorization:'Bearer '+customerToken},cache:'no-store'});const d=await r.json();const order=d.orders?.find(o=>String(o.id)===String(orderId));if(!order)return;let added=0,missing=[],items=order.items;if(typeof items==='string'){try{items=JSON.parse(items)}catch{items=[]}}for(const old of (Array.isArray(items)?items:[])){const p=catalogue.find(x=>String(x.name).toLowerCase()===String(old.name).toLowerCase()&&Number(x.stock)>0);if(!p){missing.push(old.name);continue;}const qty=Math.min(Number(old.quantity)||1,Number(p.stock));const existing=cart.find(x=>String(x.id)===String(p.id));if(existing)existing.quantity=Math.min(existing.quantity+qty,Number(p.stock));else cart.push({id:p.id,name:p.name,price:Number(p.price),quantity:qty,stock:Number(p.stock)});added++;}renderCart();document.getElementById('checkoutMessage').textContent=added?'Available items added to your cart. Review the cart and place your order again.':'None of the previous items are currently available.'+(missing.length?' Unavailable: '+missing.join(', '):'');document.getElementById('products').scrollIntoView({behavior:'smooth'});}
 restoreCustomer();
+const themeButton=document.getElementById('themeToggle');
+function applyTheme(mode){document.documentElement.dataset.theme=mode;themeButton.textContent=mode==='dark'?'☀ Light':'☾ Dark';themeButton.setAttribute('aria-label',mode==='dark'?'Switch to light mode':'Switch to dark mode');}
+let savedTheme='light';try{savedTheme=localStorage.getItem('shyam-medical-theme')||'light';}catch{}
+applyTheme(savedTheme==='dark'?'dark':'light');
+themeButton.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('shyam-medical-theme',next);}catch{}});
 document.getElementById('year').textContent=new Date().getFullYear();
 const search=document.getElementById('search'),grid=document.getElementById('productGrid');
 const rxCheck=document.getElementById('prescriptionRequired'),rxField=document.getElementById('prescriptionUploadField'),rxFile=document.getElementById('prescriptionFile'),rxPreview=document.getElementById('prescriptionPreview'),rxMore=document.getElementById('prescriptionMore');
