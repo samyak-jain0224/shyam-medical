@@ -1,11 +1,20 @@
 import { getSql, ensureSchema } from "./_db.js";
+import { requireCustomer } from "./_customer-auth.js";
 
 const text = (v, max = 500) => typeof v === "string" ? v.trim().slice(0, max) : "";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (!['GET','POST'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
   try {
+    const customer = await requireCustomer(req, res);
+    if (!customer) return;
+    const sql = getSql();
+    await ensureSchema(sql);
+    if (req.method === 'GET') {
+      const rows = await sql`SELECT id, customer_name, phone, address, items, total, payment_method, status, prescription_required, created_at FROM orders WHERE customer_user_id = ${customer.userId} ORDER BY created_at DESC LIMIT 100`;
+      return res.status(200).json({ ok: true, orders: rows });
+    }
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const customerName = text(body.customerName, 100);
     const phone = text(body.phone, 20).replace(/[\s-]/g, "");
@@ -36,11 +45,9 @@ export default async function handler(req, res) {
     if (!customerName || !/^\+?[0-9]{10,13}$/.test(phone) || !address || (!items.length && !prescriptionRequired) || !Number.isFinite(total) || total < 0 || total > 1000000) {
       return res.status(400).json({ error: "Please provide valid customer, delivery and order details." });
     }
-    const sql = getSql();
-    await ensureSchema(sql);
     const rows = await sql`
-      INSERT INTO orders (customer_name, phone, address, items, total, payment_method, status, prescription_required, prescription_name, prescription_mime, prescription_data)
-      VALUES (${customerName}, ${phone}, ${address}, ${JSON.stringify(items)}::jsonb, ${total}, ${paymentMethod}, 'Received', ${prescriptionRequired}, ${prescriptionName}, ${prescriptionMime}, ${prescriptionData})
+      INSERT INTO orders (customer_name, phone, address, items, total, payment_method, status, prescription_required, prescription_name, prescription_mime, prescription_data, customer_user_id, customer_email)
+      VALUES (${customerName}, ${phone}, ${address}, ${JSON.stringify(items)}::jsonb, ${total}, ${paymentMethod}, 'Received', ${prescriptionRequired}, ${prescriptionName}, ${prescriptionMime}, ${prescriptionData}, ${customer.userId}, ${customer.email})
       RETURNING id, status, created_at
     `;
     return res.status(201).json({ ok: true, order: { id: rows[0].id, status: rows[0].status, createdAt: rows[0].created_at } });
