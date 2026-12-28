@@ -20,7 +20,8 @@ export default async function handler(req, res) {
     const prescription = body.prescription && typeof body.prescription === "object" ? body.prescription : null;
     let prescriptionName = null, prescriptionMime = null, prescriptionData = null;
     if (prescriptionRequired) {
-      const match = typeof prescription?.data === "string" ? prescription.data.match(/^data:(application\\/pdf|image\\/jpeg|image\\/png);base64,([A-Za-z0-9+/=]+)$/) : null;
+      const match = typeof prescription?.data === "string" ? prescription.data.match(/^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/) : null;
+      if (match && !["application/pdf", "image/jpeg", "image/png"].includes(match[1])) return res.status(400).json({ error: "Prescription must be a PDF, JPG or PNG file." });
       if (!match) return res.status(400).json({ error: "Please upload your prescription as a PDF, JPG or PNG file." });
       if (match[2].length > 2100000) return res.status(413).json({ error: "Prescription file is too large. Please upload a file up to 1.5 MB." });
       prescriptionMime = match[1];
