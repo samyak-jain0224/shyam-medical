@@ -44,6 +44,35 @@ html[data-theme="dark"] .btn.soft{background:#234432;color:#b8efcc}
 html[data-theme="dark"] footer{color:#9aaca1}
 .theme-toggle{padding:9px 13px;font-size:12px;white-space:nowrap}
 @media(max-width:520px){.theme-toggle{padding:8px 10px;font-size:11px}.actions{gap:6px}}
+
+/* Polished light surfaces: soft green gradients with a very subtle texture */
+body{background:radial-gradient(ellipse at 8% 4%,rgba(184,230,201,.25),transparent 30%),radial-gradient(ellipse at 94% 42%,rgba(220,244,228,.42),transparent 28%),linear-gradient(180deg,#fcfffd 0%,#f6fbf7 55%,#fbfefc 100%)}
+#products.section,#my-orders-section.section,#prescription.section{background:linear-gradient(135deg,#f2faf4 0%,#fbfefb 48%,#edf8f0 100%)!important;position:relative}
+#products .wrap>div:last-child{background:radial-gradient(ellipse at 0% 0%,rgba(208,240,218,.55),transparent 45%),linear-gradient(135deg,#ffffff 0%,#f7fcf8 100%)!important;border:1px solid #dceee1!important;box-shadow:0 20px 55px rgba(11,65,43,.10);position:relative;overflow:hidden}
+#products .wrap>div:last-child:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#8db99a 0.65px,transparent .65px);background-size:15px 15px}
+#products .wrap>div:last-child>*{position:relative}
+#cartItems>div{background:rgba(255,255,255,.76);padding-left:12px!important;padding-right:12px!important;border-radius:12px}
+#cartItems .sub{color:#65756d}
+#products #cartTotal{color:#07583e;font-size:16px}
+#products .field{color:#294b39}
+#products .field input:not([type=checkbox]),#products .field select{background:rgba(255,255,255,.92);color:#14251d;border:1px solid #d6e9dc;box-shadow:inset 0 1px 2px rgba(10,60,35,.03)}
+#products .field input:focus,#products .field select:focus{border-color:#71b98c;box-shadow:0 0 0 3px rgba(11,107,74,.10);outline:0}
+.mark{background:linear-gradient(145deg,#0b8058,#064b37);border:1px solid rgba(255,255,255,.45);box-shadow:0 8px 22px rgba(11,107,74,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+/* Dark surfaces: checkout, basket, inputs and labels all follow the selected theme */
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 8% 4%,rgba(40,95,65,.20),transparent 32%),radial-gradient(ellipse at 95% 48%,rgba(29,73,49,.16),transparent 30%),linear-gradient(180deg,#101a16 0%,#111f18 55%,#101a16 100%)}
+html[data-theme="dark"] #products.section,html[data-theme="dark"] #my-orders-section.section,html[data-theme="dark"] #prescription.section{background:linear-gradient(135deg,#12251b 0%,#101a16 55%,#14271d 100%)!important}
+html[data-theme="dark"] #products .wrap>div:last-child{background:radial-gradient(ellipse at 0% 0%,rgba(44,104,69,.22),transparent 48%),linear-gradient(135deg,#192a21 0%,#17251e 100%)!important;border:1px solid #345440!important;box-shadow:0 20px 55px rgba(0,0,0,.24)}
+html[data-theme="dark"] #products .wrap>div:last-child:before{opacity:.12;background-image:radial-gradient(#9ac8a8 .65px,transparent .65px)}
+html[data-theme="dark"] #cartItems>div{background:rgba(30,52,40,.78);border-color:#345440!important}
+html[data-theme="dark"] #cartItems .sub{color:#b1c3b7}
+html[data-theme="dark"] #products #cartTotal{color:#a6ebbd}
+html[data-theme="dark"] #products .field{color:#dcebe1}
+html[data-theme="dark"] #products .field input:not([type=checkbox]),html[data-theme="dark"] #products .field select{background:#101b15;color:#e8f3ec;border:1px solid #3a5946;box-shadow:none}
+html[data-theme="dark"] #products .field input::placeholder{color:#8fa498}
+html[data-theme="dark"] #products .field input:focus,html[data-theme="dark"] #products .field select:focus{border-color:#65c58a;box-shadow:0 0 0 3px rgba(85,201,138,.13)}
+html[data-theme="dark"] #products .section-head .sub{color:#b0c2b6}
+html[data-theme="dark"] .mark{background:linear-gradient(145deg,#16845b,#0b513b);box-shadow:0 8px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+
 </style>
 </head>
 <body>
