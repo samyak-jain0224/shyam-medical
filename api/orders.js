@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       prescriptionName = saved.length === 1 ? saved[0].name : `${saved.length} prescription files`;
       prescriptionMime = saved.length === 1 ? saved[0].mime : "multiple";
     }
-    if (!customerName || !/^\+?[0-9]{10,13}$/.test(phone) || !address || !items.length || !Number.isFinite(total) || total < 0 || total > 1000000) {
+    if (!customerName || !/^\+?[0-9]{10,13}$/.test(phone) || !address || (!items.length && !prescriptionRequired) || !Number.isFinite(total) || total < 0 || total > 1000000) {
       return res.status(400).json({ error: "Please provide valid customer, delivery and order details." });
     }
     const sql = getSql();
