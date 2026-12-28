@@ -17,16 +17,21 @@ export default async function handler(req, res) {
     })).filter((item) => item.name) : [];
     const total = Number(body.total);
     const prescriptionRequired = Boolean(body.prescriptionRequired);
-    const prescription = body.prescription && typeof body.prescription === "object" ? body.prescription : null;
+    const incomingPrescriptions = Array.isArray(body.prescriptions) ? body.prescriptions : (body.prescription ? [body.prescription] : []);
     let prescriptionName = null, prescriptionMime = null, prescriptionData = null;
     if (prescriptionRequired) {
-      const match = typeof prescription?.data === "string" ? prescription.data.match(/^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/) : null;
-      if (match && !["application/pdf", "image/jpeg", "image/png"].includes(match[1])) return res.status(400).json({ error: "Prescription must be a PDF, JPG or PNG file." });
-      if (!match) return res.status(400).json({ error: "Please upload your prescription as a PDF, JPG or PNG file." });
-      if (match[2].length > 2100000) return res.status(413).json({ error: "Prescription file is too large. Please upload a file up to 1.5 MB." });
-      prescriptionMime = match[1];
-      prescriptionData = match[2];
-      prescriptionName = text(prescription.name, 160) || "prescription";
+      if (!incomingPrescriptions.length) return res.status(400).json({ error: "Please upload at least one prescription file." });
+      if (incomingPrescriptions.length > 3) return res.status(400).json({ error: "You can upload up to 3 prescription files. Please send additional files to the store on WhatsApp." });
+      const saved = [];
+      for (const file of incomingPrescriptions) {
+        const match = typeof file?.data === "string" ? file.data.match(/^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/) : null;
+        if (!match || !["application/pdf", "image/jpeg", "image/png"].includes(match[1])) return res.status(400).json({ error: "Prescription files must be PDF, JPG or PNG." });
+        if (match[2].length > 1400000) return res.status(413).json({ error: "Each prescription file must be 1 MB or smaller." });
+        saved.push({ name: text(file.name, 160) || "prescription", mime: match[1], data: match[2] });
+      }
+      prescriptionData = JSON.stringify(saved);
+      prescriptionName = saved.length === 1 ? saved[0].name : `${saved.length} prescription files`;
+      prescriptionMime = saved.length === 1 ? saved[0].mime : "multiple";
     }
     if (!customerName || !/^\+?[0-9]{10,13}$/.test(phone) || !address || !items.length || !Number.isFinite(total) || total < 0 || total > 1000000) {
       return res.status(400).json({ error: "Please provide valid customer, delivery and order details." });
