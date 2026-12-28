@@ -41,6 +41,8 @@ export async function ensureSchema(sql) {
       prescription_name TEXT,
       prescription_mime TEXT,
       prescription_data TEXT,
+      customer_user_id TEXT,
+      customer_email TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
@@ -56,5 +58,5 @@ export async function ensureSchema(sql) {
       ADD COLUMN IF NOT EXISTS prescription_required BOOLEAN NOT NULL DEFAULT FALSE,
       ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   `;
-  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS prescription_name TEXT, ADD COLUMN IF NOT EXISTS prescription_mime TEXT, ADD COLUMN IF NOT EXISTS prescription_data TEXT`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS prescription_name TEXT, ADD COLUMN IF NOT EXISTS prescription_mime TEXT, ADD COLUMN IF NOT EXISTS prescription_data TEXT, ADD COLUMN IF NOT EXISTS customer_user_id TEXT, ADD COLUMN IF NOT EXISTS customer_email TEXT`;
 }
