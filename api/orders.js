@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     }
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const customerName = text(body.customerName, 100);
-    const phone = text(body.phone, 20).replace(/[\\s-]/g, "");
+    const phone = text(body.phone, 20).replace(/[\s-]/g, "");
     const address = text(body.address, 1000);
     const paymentMethod = body.paymentMethod === "ONLINE" ? "ONLINE" : "COD";
     const items = Array.isArray(body.items) ? body.items.slice(0, 30).map((item) => ({
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
       prescriptionName = saved.length === 1 ? saved[0].name : `${saved.length} prescription files`;
       prescriptionMime = saved.length === 1 ? saved[0].mime : "multiple";
     }
-    if (!customerName || !/^\\+?[0-9]{10,13}$/.test(phone) || !address || (!items.length && !prescriptionRequired) || !Number.isFinite(total) || total < 0 || total > 1000000) {
+    if (!customerName || !/^\+?[0-9]{10,13}$/.test(phone) || !address || (!items.length && !prescriptionRequired) || !Number.isFinite(total) || total < 0 || total > 1000000) {
       return res.status(400).json({ error: "Please provide valid customer, delivery and order details." });
     }
     const rows = await sql`
