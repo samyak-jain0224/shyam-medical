@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       const orders = await sql`
         SELECT id, customer_name, phone, address, items, total, payment_method, status,
-               prescription_required, created_at
+               prescription_required, prescription_name, prescription_mime, prescription_data, created_at
         FROM orders ORDER BY created_at DESC LIMIT 200
       `;
       return res.status(200).json({ admin, orders });
